@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: binary-sniper-lock
+  cancel-in-progress: false
+
 jobs:
   run-binary-sniper:
     runs-on: ubuntu-latest
@@ -35,5 +39,5 @@ jobs:
           git config --local user.name "F.R.I.D.A.Y. Bot"
           if [ -f signal_state.json ]; then
             git add signal_state.json
-            git diff --staged --quiet || (git commit -m "Update live signal state [skip ci]" && git pull --rebase && git push)
+            git diff --staged --quiet || (git commit -m "Update live signal state [skip ci]" && git pull --rebase -X theirs && git push)
           fi
