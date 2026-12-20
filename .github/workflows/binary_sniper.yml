@@ -1,0 +1,39 @@
+name: F.R.I.D.A.Y. Binary Sniper
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/5 * * * 1-5'
+
+permissions:
+  contents: write
+
+jobs:
+  run-binary-sniper:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install requests
+        run: pip install requests
+
+      - name: Run F.R.I.D.A.Y. Binary Engine
+        env:
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+          GREENAPI_TOKEN: ${{ secrets.GREENAPI_TOKEN }}
+        run: python binary_sniper.py
+
+      - name: Update Dashboard State
+        run: |
+          git config --local user.email "friday-bot@github.com"
+          git config --local user.name "F.R.I.D.A.Y. Bot"
+          if [ -f signal_state.json ]; then
+            git add signal_state.json
+            git diff --staged --quiet || (git commit -m "Update live signal state [skip ci]" && git pull --rebase && git push)
+          fi
