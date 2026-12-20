@@ -4,9 +4,6 @@ import time
 import requests
 from datetime import datetime, timedelta, timezone
 
-# ==========================================
-# F.R.I.D.A.Y. BINARY SIGNAL ENGINE (AUDITED)
-# ==========================================
 TWELVEDATA_KEY = os.environ.get("TWELVEDATA_API_KEY", "").strip()
 GREENAPI_TOKEN = os.environ.get("GREENAPI_TOKEN", "").strip()
 GREENAPI_INSTANCE = "710722829339"
@@ -15,6 +12,10 @@ GROUP_ID = "120363434310620750@g.us"
 PAIRS = ["EUR/USD", "GBP/USD"]
 MUSCAT_TZ = timezone(timedelta(hours=4))
 STATE_FILE = "signal_state.json"
+
+FF_URL = "https://" + "nfs.faireconomy.media" + "/ff_calendar_thisweek.json"
+TD_URL = "https://" + "twelvedata.com" + "/time_series"
+GA_BASE = "https://" + "greenapi.com" + f"/waInstance{GREENAPI_INSTANCE}/sendMessage/"
 
 def load_state():
     if os.path.exists(STATE_FILE):
@@ -38,8 +39,7 @@ def save_state(state):
 
 def check_high_impact_news(now_utc):
     try:
-        url = "https://faireconomy.media"
-        res = requests.get(url, timeout=10)
+        res = requests.get(FF_URL, timeout=10)
         if res.status_code != 200:
             return False, ""
         events = res.json()
@@ -60,7 +60,6 @@ def check_high_impact_news(now_utc):
     return False, ""
 
 def fetch_candles(symbol, interval, outputsize=60):
-    url = "https://twelvedata.com"
     params = {
         "symbol": symbol,
         "interval": interval,
@@ -68,7 +67,7 @@ def fetch_candles(symbol, interval, outputsize=60):
         "apikey": TWELVEDATA_KEY
     }
     try:
-        res = requests.get(url, params=params, timeout=12).json()
+        res = requests.get(TD_URL, params=params, timeout=12).json()
         if "values" not in res:
             return None
         candles = list(reversed(res["values"]))
@@ -124,7 +123,7 @@ def calc_bollinger(closes, period=20, mult=2.0):
 def send_whatsapp(text):
     if not GREENAPI_TOKEN:
         return
-    url = f"https://greenapi.com{GREENAPI_INSTANCE}/sendMessage/{GREENAPI_TOKEN}"
+    url = GA_BASE + GREENAPI_TOKEN
     payload = {"chatId": GROUP_ID, "message": text}
     try:
         requests.post(url, json=payload, timeout=12)
