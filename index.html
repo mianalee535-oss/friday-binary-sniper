@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>F.R.I.D.A.Y. Binary Signal Engine</title>
+  <style>
+    :root {
+      --bg-dark: #050b18;
+      --card-bg: rgba(11, 23, 46, 0.88);
+      --neon-cyan: #00f0ff;
+      --neon-blue: #2979ff;
+      --neon-green: #00e676;
+      --neon-red: #ff1744;
+      --text-main: #e6f1ff;
+      --text-muted: #7f9bc0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #0c1f42 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 14px;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .header {
+      background: var(--card-bg);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand h1 {
+      font-size: 17px;
+      letter-spacing: 1px;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+    }
+    .brand p { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .badge-live {
+      background: rgba(0, 230, 118, 0.14);
+      border: 1px solid var(--neon-green);
+      color: var(--neon-green);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 20px;
+      letter-spacing: 0.8px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .mini-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(41, 121, 255, 0.25);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .mini-card span { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; }
+    .mini-card strong { display: block; font-size: 15px; margin-top: 4px; color: #fff; }
+    .engine-core {
+      background: var(--card-bg);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 20px;
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.15);
+      position: relative;
+      overflow: hidden;
+    }
+    .status-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 20px;
+      background: rgba(0, 240, 255, 0.12);
+      border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      margin-bottom: 14px;
+      letter-spacing: 0.7px;
+    }
+    .signal-ring {
+      width: 165px;
+      height: 165px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      border: 3px solid var(--neon-cyan);
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.35), inset 0 0 20px rgba(0, 240, 255, 0.2);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.3s ease;
+    }
+    .signal-ring.up {
+      border-color: var(--neon-green);
+      box-shadow: 0 0 32px rgba(0, 230, 118, 0.55), inset 0 0 24px rgba(0, 230, 118, 0.25);
+    }
+    .signal-ring.down {
+      border-color: var(--neon-red);
+      box-shadow: 0 0 32px rgba(255, 23, 68, 0.55), inset 0 0 24px rgba(255, 23, 68, 0.25);
+    }
+    .sig-pair { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+    .sig-dir { font-size: 24px; font-weight: 800; margin: 4px 0; letter-spacing: 0.5px; }
+    .sig-dir.up { color: var(--neon-green); text-shadow: 0 0 12px rgba(0, 230, 118, 0.6); }
+    .sig-dir.down { color: var(--neon-red); text-shadow: 0 0 12px rgba(255, 23, 68, 0.6); }
+    .sig-dir.wait { color: var(--neon-cyan); font-size: 17px; }
+    .sig-entry { font-size: 12px; color: #fff; opacity: 0.9; }
+    .timer-box {
+      background: rgba(5, 11, 24, 0.8);
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+    .timer-box span { font-size: 10px; color: var(--text-muted); letter-spacing: 1px; }
+    .timer-val { font-size: 26px; font-weight: 800; color: var(--neon-cyan); font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .strength-wrap { margin-top: 14px; text-align: left; }
+    .strength-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-bottom: 5px; }
+    .bar-bg { width: 100%; height: 8px; background: #081329; border-radius: 10px; overflow: hidden; border: 1px solid rgba(0, 240, 255, 0.2); }
+    .bar-fill { height: 100%; width: 55%; background: linear-gradient(90deg, var(--neon-blue), var(--neon-cyan)); transition: width 0.5s ease; }
+    .btn-sync {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #0072ff, #00c6ff);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0, 198, 255, 0.35);
+    }
+    .history-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(41, 121, 255, 0.25);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .history-card h3 { font-size: 12px; color: var(--neon-cyan); letter-spacing: 0.8px; margin-bottom: 10px; text-transform: uppercase; }
+    .hist-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 10px;
+      background: rgba(5, 11, 24, 0.65);
+      border-radius: 10px;
+      margin-bottom: 7px;
+      font-size: 12px;
+      border-left: 3px solid var(--neon-cyan);
+    }
+    .hist-item.up { border-left-color: var(--neon-green); }
+    .hist-item.down { border-left-color: var(--neon-red); }
+    .footer-note { text-align: center; font-size: 10px; color: var(--text-muted); padding-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="header">
+      <div class="brand">
+        <h1>F.R.I.D.A.Y. BINARY AI</h1>
+        <p>Pocket Option Live Engine (No OTC)</p>
+      </div>
+      <div class="badge-live">REAL DATA</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <span>Active Pairs</span>
+        <strong>EUR/USD • GBP/USD</strong>
+      </div>
+      <div class="mini-card">
+        <span>Trade Expiry</span>
+        <strong>5 MINUTES</strong>
+      </div>
+    </div>
+
+    <div class="engine-core">
+      <div class="status-pill" id="statusPill">ENGINE READY • STANDBY</div>
+
+      <div class="signal-ring" id="signalRing">
+        <div class="sig-pair" id="sigPair">EUR/USD • GBP/USD</div>
+        <div class="sig-dir wait" id="sigDir">STANDBY</div>
+        <div class="sig-entry" id="sigEntry">15m + 5m SMC/EMA</div>
+      </div>
+
+      <div class="timer-box">
+        <span>NEXT 5M CANDLE COUNTDOWN</span>
+        <div class="timer-val" id="countdown">04:59</div>
+      </div>
+
+      <div class="strength-wrap">
+        <div class="strength-head">
+          <span>MARKET CONFLUENCE STRENGTH</span>
+          <strong id="strengthText">55%</strong>
+        </div>
+        <div class="bar-bg">
+          <div class="bar-fill" id="strengthBar"></div>
+        </div>
+      </div>
+
+      <button class="btn-sync" onclick="fetchSignalState(true)">REFRESH & ENABLE SOUND</button>
+    </div>
+
+    <div class="history-card">
+      <h3>Verified Signal Log</h3>
+      <div id="historyList">
+        <div class="hist-item"><span>Waiting for first live A+ setup...</span><span>--:--</span></div>
+      </div>
+    </div>
+
+    <div class="footer-note" id="lastUpdated">Last Sync: Ready | Fixed $1-$2 Rule</div>
+  </div>
+
+  <script>
+    let lastAlertKey = "";
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+      } catch (e) {}
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const mins = now.getMinutes();
+      const secs = now.getSeconds();
+      const remMins = 4 - (mins % 5);
+      const remSecs = 59 - secs;
+      const mStr = String(remMins).padStart(2, "0");
+      const sStr = String(remSecs).padStart(2, "0");
+      document.getElementById("countdown").textContent = `${mStr}:${sStr}`;
+    }
+
+    async function fetchSignalState(manual = false) {
+      if (manual) playBeep();
+      try {
+        const res = await fetch("signal_state.json?t=" + Date.now());
+        if (!res.ok) return;
+        const data = await res.json();
+
+        document.getElementById("statusPill").textContent = data.status || "SCANNING";
+        document.getElementById("lastUpdated").textContent = `Last Sync: ${data.updated_at || "Live"} | Fixed $1-$2 Rule`;
+
+        const strength = data.market_strength || 55;
+        document.getElementById("strengthText").textContent = strength + "%";
+        document.getElementById("strengthBar").style.width = strength + "%";
+
+        const ring = document.getElementById("signalRing");
+        const sigPair = document.getElementById("sigPair");
+        const sigDir = document.getElementById("sigDir");
+        const sigEntry = document.getElementById("sigEntry");
+
+        ring.classList.remove("up", "down");
+        sigDir.classList.remove("up", "down", "wait");
+
+        if (data.last_signal && data.status === "SIGNAL ACTIVE") {
+          const s = data.last_signal;
+          const isUp = s.direction.includes("UP");
+          ring.classList.add(isUp ? "up" : "down");
+          sigDir.classList.add(isUp ? "up" : "down");
+          sigPair.textContent = s.pair;
+          sigDir.textContent = isUp ? "↑ UP (CALL)" : "↓ DOWN (PUT)";
+          sigEntry.textContent = `Ref: ${s.entry} • ${s.time}`;
+
+          const key = `${s.pair}-${s.time}-${s.direction}`;
+          if (key !== lastAlertKey) {
+            lastAlertKey = key;
+            playBeep();
+          }
+        } else {
+          sigDir.classList.add("wait");
+          sigPair.textContent = "EUR/USD • GBP/USD";
+          sigDir.textContent = "SCANNING";
+          sigEntry.textContent = "Waiting for A+ Confluence";
+        }
+
+        const histBox = document.getElementById("historyList");
+        if (data.history && data.history.length > 0) {
+          histBox.innerHTML = data.history.map(item => {
+            const up = item.direction.includes("UP");
+            return `<div class="hist-item ${up ? "up" : "down"}">
+              <span><strong>${item.pair}</strong> • ${item.direction}</span>
+              <span>${item.time} (${item.strength}%)</span>
+            </div>`;
+          }).join("");
+        }
+      } catch (err) {}
+    }
+
+    setInterval(updateCountdown, 1000);
+    setInterval(() => fetchSignalState(false), 15000);
+    updateCountdown();
+    fetchSignalState(false);
+  </script>
+</body>
+</html>
