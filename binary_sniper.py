@@ -138,7 +138,7 @@ def analyze_pair(symbol):
         return None
 
     closes_15 = [x["close"] for x in c15]
-        ema20_15 = calc_ema(closes_15, 20)
+    ema20_15 = calc_ema(closes_15, 20)
     ema50_15 = calc_ema(closes_15, 50)
     price_15 = closes_15[-1]
 
