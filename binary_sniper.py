@@ -14,8 +14,8 @@ MUSCAT_TZ = timezone(timedelta(hours=4))
 STATE_FILE = "signal_state.json"
 
 FF_URL = "https://" + "nfs.faireconomy.media" + "/ff_calendar_thisweek.json"
-TD_URL = "https://" + "twelvedata.com" + "/time_series"
-GA_BASE = "https://" + "greenapi.com" + f"/waInstance{GREENAPI_INSTANCE}/sendMessage/"
+TD_URL = "https://" + "api.twelvedata.com" + "/time_series"
+GA_BASE = "https://" + "api.greenapi.com" + f"/waInstance{GREENAPI_INSTANCE}/sendMessage/"
 
 def load_state():
     if os.path.exists(STATE_FILE):
@@ -138,7 +138,7 @@ def analyze_pair(symbol):
         return None
 
     closes_15 = [x["close"] for x in c15]
-    ema20_15 = calc_ema(closes_15, 20)
+        ema20_15 = calc_ema(closes_15, 20)
     ema50_15 = calc_ema(closes_15, 50)
     price_15 = closes_15[-1]
 
@@ -163,8 +163,8 @@ def analyze_pair(symbol):
 
     if trend_15 == "BULLISH":
         near_support = (last["low"] <= bb_low * 1.0003) or (last["low"] <= ema20_5 and last["close"] > ema20_5)
-        rsi_ok = (rsi_5 < 42) and (rsi_5 > rsi_prev)
-        wick_ok = (lower_wick >= body * 0.6) and (last["close"] >= last["open"])
+        rsi_ok = (rsi_5 < 45) and (rsi_5 > rsi_prev)
+        wick_ok = (lower_wick >= body * 0.4) and (last["close"] >= last["open"])
         if near_support and rsi_ok and wick_ok:
             return {
                 "pair": symbol,
@@ -177,8 +177,8 @@ def analyze_pair(symbol):
 
     if trend_15 == "BEARISH":
         near_resist = (last["high"] >= bb_up * 0.9997) or (last["high"] >= ema20_5 and last["close"] < ema20_5)
-        rsi_ok = (rsi_5 > 58) and (rsi_5 < rsi_prev)
-        wick_ok = (upper_wick >= body * 0.6) and (last["close"] <= last["open"])
+        rsi_ok = (rsi_5 > 55) and (rsi_5 < rsi_prev)
+        wick_ok = (upper_wick >= body * 0.4) and (last["close"] <= last["open"])
         if near_resist and rsi_ok and wick_ok:
             return {
                 "pair": symbol,
@@ -202,8 +202,8 @@ def main():
     state = load_state()
     state["updated_at"] = f"{date_str} {time_12h} (Muscat)"
 
-    if weekday >= 5 or hour < 11 or hour >= 21:
-        state["status"] = "SESSION CLOSED (11:00 AM - 9:00 PM)"
+    if weekday >= 5 or hour < 11 or hour >= 22:
+        state["status"] = "SESSION CLOSED (11:00 AM - 10:00 PM)"
         state["last_signal"] = None
         save_state(state)
         print("Market window closed.")
