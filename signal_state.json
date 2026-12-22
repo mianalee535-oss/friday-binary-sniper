@@ -1,8 +1,28 @@
 {
-  "status": "SCANNING LIVE MARKET",
-  "market_strength": 64,
-  "last_signal": null,
-  "history": [],
-  "hourly_signals": {},
-  "updated_at": "22 Dec 2026 2:40 PM (Muscat)"
+  "status": "SIGNAL ACTIVE",
+  "market_strength": 65,
+  "last_signal": {
+    "pair": "EUR/USD",
+    "direction": "UP (CALL)",
+    "entry": 1.07032,
+    "expiry": "5 MINUTES",
+    "strength": 60,
+    "time": "2:45 PM",
+    "date": "22 Dec 2026"
+  },
+  "history": [
+    {
+      "pair": "EUR/USD",
+      "direction": "UP (CALL)",
+      "entry": 1.07032,
+      "expiry": "5 MINUTES",
+      "strength": 60,
+      "time": "2:45 PM",
+      "date": "22 Dec 2026"
+    }
+  ],
+  "hourly_signals": {
+    "2026-12-22-14": 1
+  },
+  "updated_at": "22 Dec 2026 2:45 PM (Muscat)"
 }
