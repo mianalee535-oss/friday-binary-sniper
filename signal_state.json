@@ -1,6 +1,6 @@
 {
   "status": "SCANNING LIVE MARKET",
-  "market_strength": 57,
+  "market_strength": 59,
   "last_signal": {
     "pair": "EUR/USD",
     "direction": "UP (CALL)",
@@ -33,5 +33,5 @@
   "hourly_signals": {
     "2026-12-22-14": 2
   },
-  "updated_at": "22 Dec 2026 6:25 PM (Muscat)"
+  "updated_at": "22 Dec 2026 6:30 PM (Muscat)"
 }
