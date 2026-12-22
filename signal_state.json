@@ -1,15 +1,7 @@
 {
-  "status": "SCANNING LIVE MARKET",
+  "status": "SESSION CLOSED (11:00 AM - 10:00 PM)",
   "market_strength": 52,
-  "last_signal": {
-    "pair": "EUR/USD",
-    "direction": "UP (CALL)",
-    "entry": 1.07021,
-    "expiry": "5 MINUTES",
-    "strength": 61,
-    "time": "2:55 PM",
-    "date": "22 Dec 2026"
-  },
+  "last_signal": null,
   "history": [
     {
       "pair": "EUR/USD",
@@ -33,5 +25,5 @@
   "hourly_signals": {
     "2026-12-22-14": 2
   },
-  "updated_at": "22 Dec 2026 9:55 PM (Muscat)"
+  "updated_at": "22 Dec 2026 10:00 PM (Muscat)"
 }
